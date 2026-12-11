@@ -1,50 +1,23 @@
-
-const CACHE_NAME = "249shoes-v1";
-const APP_URL = new URL("./", self.location).href;
-
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.add(APP_URL))
-      .then(() => self.skipWaiting())
+// 249Shoes service worker: always tries the network first so updates show up immediately.
+const CACHE = '249shoes-v3';
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
-
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
-      )
-    ).then(() => self.clients.claim())
+self.addEventListener('fetch', e => {
+  const req = e.request, url = new URL(req.url);
+  // Never touch Supabase or any other site, and only handle GET requests of this site.
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  e.respondWith(
+    fetch(req, { cache: 'no-cache' })
+      .then(res => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+        return res;
+      })
+      .catch(() => caches.match(req).then(r => r || caches.match(new URL('./', self.location).href)))
   );
 });
-
-self.addEventListener("fetch", event => {
-  const request = event.request;
-
-  if (request.method !== "GET") return;
-  if (new URL(request.url).origin !== self.location.origin) return;
-
-  if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request, { cache: "no-cache" })
-        .then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache =>
-              cache.put(APP_URL, copy)
-            );
-          }
-          return response;
-        })
-        .catch(async () =>
-          await caches.match(request) ||
-          await caches.match(APP_URL)
-        )
-    );
-  }
-});
- 
