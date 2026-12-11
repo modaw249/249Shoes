@@ -1,23 +1,10 @@
-// 249Shoes service worker: always tries the network first so updates show up immediately.
-const CACHE = '249shoes-v3';
+// 249Shoes: cleanup worker. It keeps no cache and never intercepts requests,
+// so the store always loads fresh from the network (and the old cached copy is deleted).
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-self.addEventListener('fetch', e => {
-  const req = e.request, url = new URL(req.url);
-  // Never touch Supabase or any other site, and only handle GET requests of this site.
-  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
-  e.respondWith(
-    fetch(req, { cache: 'no-cache' })
-      .then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-        return res;
-      })
-      .catch(() => caches.match(req).then(r => r || caches.match(new URL('./', self.location).href)))
-  );
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) await caches.delete(k);
+    await self.clients.claim();
+    for (const c of await self.clients.matchAll({ type: 'window' })) { try { await c.navigate(c.url); } catch (_) {} }
+  })());
 });
