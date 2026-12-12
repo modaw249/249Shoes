@@ -76,7 +76,7 @@ jobs:
                   applicationId 'com.twoshoes.app'
                   minSdk 23
                   targetSdk 28
-                  versionCode (System.getenv('VERSION_CODE') ?: '5').toInteger()
+                  versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '5')
                   versionName '1.3'
               }
 
