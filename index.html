@@ -76,7 +76,7 @@ body:has(#detail[open]){overflow:hidden}
 </style>
 <link rel="canonical" href="https://modaw249.github.io/249Shoes/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "OnlineStore", "name": "249Shoes", "url": "https://modaw249.github.io/249Shoes/", "logo": "https://cdn-ai.onspace.ai/onspace/project/uploads/8b6RwCjYEBDoFpqCCqRC4B/file_00000000926881f4ad1b56eb610fe6e1.png", "sameAs": ["https://www.facebook.com/profile.php?id=61596543296267", "https://www.tiktok.com/@249shoes", "https://www.instagram.com/249s7oes"]}</script>
-<style>html{overscroll-behavior-y:contain}</style>
+<style>html{overscroll-behavior-y:contain}#adminOpen{display:none!important}</style>
 </head>
 <body class="bg-sand text-ink font-sans selection:bg-orange selection:text-ink [&amp;_button]:transition-colors [&amp;_a]:transition-colors [&amp;_button]:focus-visible:outline [&amp;_button]:focus-visible:outline-2 [&amp;_button]:focus-visible:outline-orange [&amp;_a]:focus-visible:outline [&amp;_a]:focus-visible:outline-2 [&amp;_a]:focus-visible:outline-orange">
 <div id="splash" aria-hidden="true"><img data-logo="" src="https://cdn-ai.onspace.ai/onspace/project/uploads/8b6RwCjYEBDoFpqCCqRC4B/file_00000000926881f4ad1b56eb610fe6e1.png" alt=""></div>
@@ -171,7 +171,7 @@ $('sizeGuide').addEventListener('click',()=>show('guideDialog'));$('sizeRows').i
 function adminList(){$('adminProducts').innerHTML=store.products.map(p=>`<div class="flex gap-3 bg-white p-3 rounded-xl border border-zinc-200"><img src="${esc(safeImage(p.image))}" alt="${esc(p.name)}" class="w-16 h-16 object-cover rounded-lg"><div class="flex-1"><p class="text-sm font-bold">${esc(p.name)}</p><p class="text-xs text-zinc-500 mt-1">${esc(money(p.price))} · ${p.available?'متاح':'غير متوفر'}</p><div class="flex gap-4 mt-2"><button data-edit="${esc(p.id)}" class="text-xs underline">تعديل</button><button data-delete="${esc(p.id)}" class="text-xs text-red-700">حذف</button></div></div></div>`).join('');}
 try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(a=>a.forEach(r=>r.unregister())).catch(()=>{});}catch(e){}
 $('adminOpen').addEventListener('click',openAdmin);
-const BUILD='2026-12-11b';
+const BUILD='2026-12-11c';
 async function refreshStore(){let ok=await pull();try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(r.ok){const m=(await r.text()).match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){location.reload();return true;}}}catch(e){}return ok;}
 (function(){const ind=document.createElement('div');ind.setAttribute('aria-live','polite');ind.style.cssText='position:fixed;top:0;left:50%;z-index:150;transform:translate(-50%,-60px);padding:8px 18px;border-radius:999px;background:#151515;color:#fff;font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none;transition:transform .25s ease,opacity .25s;opacity:0';document.body.append(ind);
 let y0=null,x0=0,dy=0,busy=false;const hide=()=>{ind.style.transition='transform .25s ease,opacity .25s';ind.style.transform='translate(-50%,-60px)';ind.style.opacity='0';};
